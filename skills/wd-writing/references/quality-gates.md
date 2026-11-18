@@ -2,6 +2,8 @@
 
 Scale these checks to the requested scope. A one-paragraph polish does not require a complete submission audit. A whole-paper or submission package does require all applicable linked documents to be checked. Record `pass`, `issue`, `not tested`, or `not applicable`; silence is not evidence of completion.
 
+For a whole-package audit, also record each expected file as `checked`, `partially checked`, `unreadable`, or `missing`. Missing required or unexamined relevant artifacts make the package assessment partial, not complete. Use the applicable sections of [Evidence and figure review](evidence-and-figure-review.md) for cross-file facts, claim judgments, and source-data figures; these checks do not replace citation or native-document verification.
+
 ## Gate 1 — Scope, inputs, and preservation
 
 - Identify exact versions, formats, supplied instructions, target journal, requested edit depth, and output filenames.

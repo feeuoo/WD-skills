@@ -13,7 +13,7 @@ Turn verified research evidence into clear scientific arguments and usable submi
 2. Read all supplied material relevant to the task before substantive rewriting. For a whole-manuscript task, cover the full main text, SI, figures, tables, references, and decision letter. For a targeted edit, read its context and linked evidence without silently expanding scope.
 3. Inventory exact input versions and create separate outputs. Check real file type, tables, captions, text boxes, embedded images, and review markup; text extraction alone may miss substantive content. Record unreadable or absent sources.
 4. Identify journal, article type, author instructions, template, requested edit depth, output format, and citation state. Consult the current official instructions when a journal is named; a supplied template governs its intended formatting scope. Surface an unresolved template/instruction conflict.
-5. Ask only for missing decisions that affect the result. Otherwise state a conservative assumption and continue independent work. With no journal, preserve the current format or label a provisional style; do not claim journal compliance.
+5. Continue work already authorized, using the agreed edit mode and separate reversible outputs. Ask only for missing decisions that affect the result; ask about clean/tracked delivery only if the difference matters and no prior agreement resolves it. Otherwise state a conservative assumption and continue independent work. With no journal, preserve the current format or label a provisional style; do not claim journal compliance.
 6. For substantial tasks, persist a short plan, evidence notes, and author queries outside the deliverables. Use stable claim, figure, reference, and query IDs when they help coordinate a large revision.
 
 Write the scientific artifact in polished English unless requested otherwise. Explain changes in the user's preferred language. Deliver the requested work before optional advice.
@@ -25,6 +25,7 @@ Write the scientific artifact in polished English unless requested otherwise. Ex
 | Outline, new draft, article architecture, abstract, figures, Methods | [Manuscript playbook](references/manuscript-playbook.md) |
 | Restructure, polish, translate, preserve Word content, tracked revisions | [Revision and polishing](references/revision-and-polishing.md) |
 | Cover letter, reviewer response, appeal, resubmission | [Submission correspondence](references/submission-correspondence.md) |
+| Whole-package audit, disputed claims, or source-data figure preparation/review | [Evidence and figure review](references/evidence-and-figure-review.md), only the applicable section |
 | Every writing task, including citation-free correspondence | [Zotero and references](references/zotero-and-references.md) |
 | Before delivery, proportional to scope | [Quality gates](references/quality-gates.md) |
 | Source provenance and deliberately rejected legacy advice | [Sources and adaptation](references/sources-and-adaptation.md) |

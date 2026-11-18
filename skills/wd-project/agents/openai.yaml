@@ -1,0 +1,6 @@
+interface:
+  display_name: "WD project"
+  short_description: "具体科研问题与学生讨论、方法学探索、文献调研及研究outline，核验证据和引用"
+  default_prompt: "请使用 $wd-project，围绕具体科学问题完成文献调研、方法比较或研究outline，区分证据与假设，提出最小验证及下一次讨论需带的材料，并核验Zotero引用。"
+policy:
+  allow_implicit_invocation: true

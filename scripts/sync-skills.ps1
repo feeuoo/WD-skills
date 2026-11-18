@@ -1,7 +1,7 @@
 #requires -Version 5.1
 <#
 .SYNOPSIS
-Preview or install the five WD skills without changing unrelated skills.
+Preview or install the four WD skills without changing unrelated skills.
 .EXAMPLE
 .\scripts\sync-skills.ps1 -Target Codex
 .EXAMPLE
@@ -14,14 +14,16 @@ git pull --ff-only only in a clean repository with an origin remote.
 Backups must be outside the repository and destination, on the destination's
 volume. Existing folders are moved, never recursively deleted. Failed staging
 and recovery folders are retained. Do not run concurrent installers/writers.
+Installing wd-project also archives an existing wd-research in the same
+recoverable operation. Preview never writes or retires an installed skill.
 #>
 [CmdletBinding()]
 param(
     [ValidateSet('Codex', 'Claude', 'KimiCode', 'Agents')]
     [string]$Target = 'Codex',
     [string]$Destination,
-    [ValidateSet('wd-funding', 'wd-ppt', 'wd-project', 'wd-research', 'wd-writing')]
-    [string[]]$Skill = @('wd-funding', 'wd-ppt', 'wd-project', 'wd-research', 'wd-writing'),
+    [ValidateSet('wd-funding', 'wd-ppt', 'wd-project', 'wd-writing')]
+    [string[]]$Skill = @('wd-funding', 'wd-ppt', 'wd-project', 'wd-writing'),
     [switch]$Apply,
     [switch]$Pull,
     [string]$BackupRoot
@@ -222,8 +224,6 @@ if ($Pull) {
 
 $selected = @($Skill | Sort-Object -Unique)
 if ($selected.Count -eq 0) { throw 'Select at least one skill.' }
-$dependencyAdded = $selected -contains 'wd-project' -and $selected -notcontains 'wd-funding'
-if ($dependencyAdded) { $selected = @('wd-funding') + $selected }
 $plans = @()
 foreach ($name in $selected) {
     $source = Get-SafeAbsolutePath (Join-Path $sourceRoot $name)
@@ -237,15 +237,26 @@ foreach ($name in $selected) {
     }
     $oldManifest = Get-TreeManifest $destinationPath
     $action = if ($null -eq $oldManifest) { 'Create' } elseif (Test-SameManifest $sourceManifest $oldManifest) { 'Unchanged' } else { 'Replace' }
+    $legacyDestination = $null
+    $legacyManifest = $null
+    if ($name -eq 'wd-project') {
+        $legacyDestination = Get-SafeAbsolutePath (Join-Path $destinationRoot 'wd-research')
+        Assert-Child $legacyDestination $destinationRoot
+        $legacyManifest = Get-TreeManifest $legacyDestination
+    }
     $plans += [pscustomobject]@{
         Name = $name; Source = $source; Destination = $destinationPath
         SourceManifest = $sourceManifest; OldManifest = $oldManifest; Action = $action
+        LegacyDestination = $legacyDestination; LegacyManifest = $legacyManifest
     }
 }
 
 foreach ($plan in $plans) {
     $backupPath = $null
-    if ($Apply -and $plan.Action -ne 'Unchanged') {
+    $retiredBackupPath = $null
+    $hasLegacy = $null -ne $plan.LegacyManifest
+    $needsApply = $plan.Action -ne 'Unchanged' -or $hasLegacy
+    if ($Apply -and $needsApply) {
         New-CheckedDirectory $backupBase
         New-CheckedDirectory $destinationRoot
         $operation = Get-SafeAbsolutePath (Join-Path $backupBase ((Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssfffZ') + '-' + $plan.Name + '-' + [Guid]::NewGuid().ToString('N')))
@@ -254,12 +265,16 @@ foreach ($plan in $plans) {
         New-CheckedDirectory $operation
         $staged = Join-Path $operation 'new'
         $previous = Join-Path $operation 'previous'
+        $retired = Join-Path $operation 'retired-wd-research'
         $oldMoved = $false
         $newMoved = $false
+        $legacyMoved = $false
         try {
             if (-not (Test-SameManifest (Get-TreeManifest $plan.Source) $plan.SourceManifest)) { throw 'Source changed after planning.' }
-            Copy-Item -LiteralPath $plan.Source -Destination $staged -Recurse -Force -ErrorAction Stop
-            if (-not (Test-SameManifest (Get-TreeManifest $staged) $plan.SourceManifest)) { throw 'Staged copy does not match the source.' }
+            if ($plan.Action -ne 'Unchanged') {
+                Copy-Item -LiteralPath $plan.Source -Destination $staged -Recurse -Force -ErrorAction Stop
+                if (-not (Test-SameManifest (Get-TreeManifest $staged) $plan.SourceManifest)) { throw 'Staged copy does not match the source.' }
+            }
             Assert-Child $plan.Destination $destinationRoot
             Assert-Child $staged $backupBase
             Assert-Child $previous $backupBase
@@ -270,10 +285,21 @@ foreach ($plan in $plans) {
                 $backupPath = $previous
             }
             Assert-Child $plan.Destination $destinationRoot
-            Move-Item -LiteralPath $staged -Destination $plan.Destination -ErrorAction Stop
-            $newMoved = $true
+            if ($plan.Action -ne 'Unchanged') {
+                Move-Item -LiteralPath $staged -Destination $plan.Destination -ErrorAction Stop
+                $newMoved = $true
+            }
             if (-not (Test-SameManifest (Get-TreeManifest $plan.Destination) $plan.SourceManifest)) { throw 'Installed copy failed verification.' }
-            if (-not $oldMoved) {
+            if ($hasLegacy) {
+                Assert-Child $plan.LegacyDestination $destinationRoot
+                Assert-Child $retired $backupBase
+                if (-not (Test-SameManifest (Get-TreeManifest $plan.LegacyDestination) $plan.LegacyManifest)) { throw 'Legacy research changed after planning.' }
+                Move-Item -LiteralPath $plan.LegacyDestination -Destination $retired -ErrorAction Stop
+                $legacyMoved = $true
+                if (-not (Test-SameManifest (Get-TreeManifest $retired) $plan.LegacyManifest) -or $null -ne (Get-ExistingItem $plan.LegacyDestination)) { throw 'Retired research failed verification.' }
+                $retiredBackupPath = $retired
+            }
+            if (-not $oldMoved -and -not $legacyMoved) {
                 # This directory is now empty. Never remove directories recursively.
                 Assert-Child $operation $backupBase
                 Remove-Item -LiteralPath $operation -ErrorAction Stop
@@ -281,6 +307,12 @@ foreach ($plan in $plans) {
         } catch {
             $failure = $_.Exception.Message
             try {
+                if ($legacyMoved) {
+                    Assert-Child $plan.LegacyDestination $destinationRoot
+                    Assert-Child $retired $backupBase
+                    if ($null -ne (Get-ExistingItem $plan.LegacyDestination)) { throw 'Legacy destination is occupied; manual recovery is required.' }
+                    Move-Item -LiteralPath $retired -Destination $plan.LegacyDestination -ErrorAction Stop
+                }
                 if ($newMoved) {
                     Assert-Child $plan.Destination $destinationRoot
                     $failed = Join-Path $operation 'failed-install'
@@ -304,12 +336,15 @@ foreach ($plan in $plans) {
         Skill = $plan.Name
         Action = $plan.Action
         Mode = $(if ($Apply) { 'Apply' } else { 'Preview' })
-        Applied = [bool]($Apply -and $plan.Action -ne 'Unchanged')
+        Applied = [bool]($Apply -and $needsApply)
         Source = $plan.Source
         Destination = $plan.Destination
         BackupPath = $backupPath
         FileCount = $plan.SourceManifest.FileCount
-        DependencyAdded = [bool]($dependencyAdded -and $plan.Name -eq 'wd-funding')
+        DependencyAdded = $false
+        LegacyAction = $(if ($hasLegacy) { 'Archive' } else { 'None' })
+        RetiredSkill = $(if ($hasLegacy) { 'wd-research' } else { $null })
+        RetiredBackupPath = $retiredBackupPath
         PullRequested = [bool]$Pull
         PullExecuted = [bool]($Pull -and $Apply)
     }

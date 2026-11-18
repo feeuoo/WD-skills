@@ -1,7 +1,7 @@
 interface:
   display_name: "WD funding"
-  short_description: "国家重点研发申报与中文科研项目实施、中期验收报告及配套数据集"
-  default_prompt: "使用 $wd-funding，根据项目阶段与现有材料撰写或审校申请书、项目报告及配套数据集，并核对指标证据和对应模板。"
+  short_description: "中国科研项目申请与答辩、年度科技报告、预算审计及经费任务事项说明"
+  default_prompt: "使用 $wd-funding，按具体资助计划和管理用途完成申请、答辩、年度或科技报告、预算审计支撑及经费或任务说明，核对有效依据、科学事实、金额与附件，不套用学生科研讨论格式。"
   icon_small: "assets/icon.svg"
   icon_large: "assets/icon.svg"
 policy:

@@ -30,6 +30,14 @@ The cover-letter example informs structure only. Its historical declarations and
 
 Installed skills are version-specific inputs. Their procedures were distilled, not copied wholesale. WD writing can operate without those skills being installed; optional integrations add capabilities when available. Official Zotero, CSL, and Pandoc references are linked beside the relevant procedures in [Zotero and references](zotero-and-references.md). Verify current journal and software requirements during each real writing task.
 
+### Additional user-supplied workflow synthesis, 2026-11-18
+
+The supplied `personal-skill-stack` modules `audit-manuscript-package`, `revise-scientific-manuscript`, `build-publication-figure`, and `verify-scientific-claims`, including their interface files, were read in full. [Evidence and figure review](evidence-and-figure-review.md) retains their useful additions: file-level review coverage, shared-fact records, severity and certainty separation, atomic claim checks, explicit figure encodings, source-row tracing, and actual-size artifact checks. Source copies, exact comparison notes, and hashes remain in the local creation record rather than the reusable package.
+
+The user selected continuous execution within existing authorization, with questions only for consequential unresolved choices. Accordingly, the source audit module's requirement to obtain an explicit edit mode before every remediation is not imported as a repeated approval gate. Review-only work remains review-only; existing edit agreements and separate reversible outputs govern authorized changes.
+
+Source module routing is not a new dependency on separately installed skills. Example bubble-chart encodings, biological scenarios, task prompts, and file names are not permanent user preferences or new execution authorization. Vector delivery applies to suitable newly generated data graphics, not to replacing authentic photographs or microscopy with drawings. Conceptual diagrams remain permitted when clearly identified; generative images cannot substitute for measured results. The existing Zotero scientific-support checks and document states remain unchanged.
+
 ## Historical advice deliberately not made universal
 
 | Source advice or example | WD writing rule |
