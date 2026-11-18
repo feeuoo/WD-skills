@@ -1,0 +1,6 @@
+interface:
+  display_name: "WD writing"
+  short_description: "高水平英文论文写作与润色、投稿信和审稿回复，核验Zotero引文及参考文献格式"
+  default_prompt: "请使用 $wd-writing，基于提供的证据和目标期刊要求完成英文论文写作、修改、cover letter或response；保留科学含义，并核验Zotero引文插入和参考文献格式，明确未验证项。"
+policy:
+  allow_implicit_invocation: true
