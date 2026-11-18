@@ -89,6 +89,8 @@ WD ppt 增加页面—讲稿—图证一致性诊断、指标口径台账、合�
 
 学术报告以问题、方法、关键证据、解释/局限和下一问题推进，优先减少重复文字与密集拼图；项目答辩按评审要求完整回应任务、指标、基础、进度、风险与适用经费内容。学位答辩以科学贡献和学校要求为准。三种用途可共享用户的白底、清晰标题和少量强调色，不用颜色决定报告类型。三份追加PDF共81页的风格来源与核读范围见 `skills/wd-ppt/references/source-analysis.md`，原图不随库发布。
 
+WD ppt已吸收[Gabberflast/academic-pptx-skill](https://github.com/Gabberflast/academic-pptx-skill/)的叙事顺序选择、标题/判断主线检查、关键读出标注、图表选择与问答收束方法，并补充分发文件的无障碍检查。按实际听众、模板和科学证据适配，保留短标题与相关多面板，不强加固定字数、配色、页序或额外审批。来源版本、采用边界与MIT许可见[公开来源说明](skills/wd-ppt/references/public-sources.md)。
+
 ```powershell
 .\scripts\sync-skills.ps1 -Target Codex -Skill wd-ppt,wd-project
 .\scripts\sync-skills.ps1 -Target Codex -Skill wd-ppt,wd-project -Apply
