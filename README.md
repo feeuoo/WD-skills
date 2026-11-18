@@ -10,6 +10,7 @@
 | `skills/wd-project` / `$wd-project` | 旧调用兼容入口 | 转入 WD funding 的项目报告规范，需同时安装 wd-funding |
 | `skills/wd-ppt` / `$wd-ppt` | WD ppt skill | 科研与项目答辩的内容、证据和页面规范 |
 | `skills/wd-research` / `$wd-research` | WD research | 选题调研、可行性论证和立项决策报告 |
+| `skills/wd-writing` / `$wd-writing` | WD writing | 高水平英文论文写作与润色、cover letter、审稿回复及 Zotero 引文核验 |
 
 `skills/` 是统一源文件。日常修改在这里进行，再更新各客户端的安装副本。显示名称与内部调用名分开保存；内部名称保持小写连字符。
 
@@ -30,7 +31,7 @@ Set-Location D:\AI\WD-skills
 .\scripts\sync-skills.ps1 -Target Claude -Apply
 ```
 
-脚本只处理本仓库的四个技能，不修改其他已安装技能。内容相同则跳过；有差异时先把旧技能文件夹移入目标目录之外的备份，再安装新版本。备份位置由结果中的 `BackupPath` 给出。失败时保留可恢复的旧版本。
+脚本只处理本仓库的五个技能，不修改其他已安装技能。内容相同则跳过；有差异时先把旧技能文件夹移入目标目录之外的备份，再安装新版本。备份位置由结果中的 `BackupPath` 给出。失败时保留可恢复的旧版本。
 
 默认备份位于用户目录下的 `.wd-skills-backups`。如果技能安装目录在另一块磁盘，请指定与目标同卷、且位于技能目录之外的备份位置，例如 `-Destination D:\MyAgent\skills -BackupRoot D:\WD-backups`；脚本不会通过删除旧目录来绕过跨卷限制。更新时不要同时在其他程序中编辑同一技能。
 
@@ -73,3 +74,19 @@ Kimi 网页/桌面或其他云端服务需要按平台支持的方式导入技�
 需要恢复时，先退出正在使用该技能的任务，保留当前安装副本，再把对应 `BackupPath` 中的旧技能目录复制回客户端技能根目录。仓库中的旧版本还可通过 Git 历史查看；不要用强推或整库覆盖处理单个技能问题。
 
 本库参考文件中的项目名称和页码仅用于追溯方法来源，不表示原项目文档随库分发。没有额外授予公开发布或第三方素材再许可。
+
+## WD writing
+
+调用 `$wd-writing`，提供指定稿件、目标期刊（如已确定）和修改范围。技能按任务读取写作、润色、投稿信、审稿回复和质量检查规范；每类文件均判断引用需求。英文正文基于现有证据，不虚构数据、文献或已完成实验。
+
+Zotero 文献身份、论断支持、文档引用功能分别核验。Word 原生引文与 Refresh、TeX/Markdown 编译引用、静态文本会明确区分；没有引用需求的 cover letter 可记录为不适用。可选的只读 DOCX 结构检查不能证明 Zotero Refresh，也不会修改文档或文献库。
+
+仅安装这一个技能：
+
+```powershell
+.\scripts\sync-skills.ps1 -Target Codex -Skill wd-writing -Apply
+.\scripts\sync-skills.ps1 -Target Claude -Skill wd-writing -Apply
+python .\tests\test-writing-citations.py
+```
+
+`wd-writing` 可独立使用，已安装的 Nature writing/polishing/citation 或 Zotero 工具可提供额外能力。其来源说明只保留方法和定位，不包含写作宝典原件、稿件全文或真实审稿意见。
