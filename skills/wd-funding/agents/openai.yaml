@@ -1,0 +1,13 @@
+interface:
+  display_name: "WD funding"
+  short_description: "国家重点研发申报与中文科研项目实施、中期验收报告及配套数据集"
+  default_prompt: "使用 $wd-funding，根据项目阶段与现有材料撰写或审校申请书、项目报告及配套数据集，并核对指标证据和对应模板。"
+  icon_small: "assets/icon.svg"
+  icon_large: "assets/icon.svg"
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

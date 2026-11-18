@@ -1,0 +1,34 @@
+# Local state and credentials
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+auth.json
+config.local.*
+
+# Generated files and personal working data
+dist/
+backups/
+_work/
+.sync-state/
+__pycache__/
+*.pyc
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+
+# Original project documents are not part of this skill library.
+# Add a reviewed, reusable template only through an explicit path exception.
+*.pdf
+*.docx
+*.pptx
+*.xlsx
+*.csv
+*.tsv
+*.skill
+*.zip

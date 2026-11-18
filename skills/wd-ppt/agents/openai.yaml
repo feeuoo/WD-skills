@@ -1,0 +1,4 @@
+interface:
+  display_name: "WD ppt skill"
+  short_description: "组织科研项目与学术答辩的论证、图证、技术路线、指标及逐页版式"
+  default_prompt: "请使用 $wd-ppt，依据我的项目材料和答辩要求，组织有证据支撑的逐页内容、技术路线和 WD 风格版式。"
