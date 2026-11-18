@@ -10,6 +10,7 @@
 | `skills/wd-project` / `$wd-project` | WD project | 纯科研：学生讨论、具体研究思路、方法学与文献探索、研究 outline 和可行性判断 |
 | `skills/wd-ppt` / `$wd-ppt` | WD ppt skill | 简洁学术/会议报告、规范项目答辩与学位答辩；逐页图证、讲稿、诊断和重构 |
 | `skills/wd-writing` / `$wd-writing` | WD writing | 高水平英文论文写作与润色、cover letter、审稿回复及 Zotero 引文核验 |
+| `skills/wd-prompt` / `$wd-prompt` | WD prompt | Prompt Optimizer 安装引导（网页/桌面/浏览器插件/Docker/Kimi 插件）、DeepSeek API key 配置，及提示词优化、评分与迭代 |
 
 `skills/` 是统一源文件。日常修改在这里进行，再更新各客户端的安装副本。显示名称与内部调用名分开保存；内部名称保持小写连字符。
 
@@ -30,7 +31,7 @@ Set-Location D:\AI\WD-skills
 .\scripts\sync-skills.ps1 -Target Claude -Apply
 ```
 
-脚本同步本仓库的四个技能。内容相同则跳过；有差异时先把旧技能文件夹移入目标目录之外的备份，再安装新版本。备份位置由结果中的 `BackupPath` 给出。安装 `wd-project` 时会将已合并的旧 `wd-research` 移至同类备份，避免保留两个活跃入口；其他技能不受影响。失败时保留可恢复的旧版本。
+脚本同步本仓库的五个技能。内容相同则跳过；有差异时先把旧技能文件夹移入目标目录之外的备份，再安装新版本。备份位置由结果中的 `BackupPath` 给出。安装 `wd-project` 时会将已合并的旧 `wd-research` 移至同类备份，避免保留两个活跃入口；其他技能不受影响。失败时保留可恢复的旧版本。
 
 默认备份位于用户目录下的 `.wd-skills-backups`。如果技能安装目录在另一块磁盘，请指定与目标同卷、且位于技能目录之外的备份位置，例如 `-Destination D:\MyAgent\skills -BackupRoot D:\WD-backups`；脚本不会通过删除旧目录来绕过跨卷限制。更新时不要同时在其他程序中编辑同一技能。
 
