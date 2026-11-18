@@ -18,7 +18,7 @@ $fixtureScripts = Join-Path $fixture 'scripts'
 $originalScript = Join-Path (Split-Path -Parent $PSScriptRoot) 'scripts\sync-skills.ps1'
 $sync = Join-Path $fixtureScripts 'sync-skills.ps1'
 Copy-Item -LiteralPath $originalScript -Destination $sync
-foreach ($name in @('wd-funding', 'wd-ppt', 'wd-project', 'wd-research', 'wd-writing')) {
+foreach ($name in @('wd-funding', 'wd-ppt', 'wd-project', 'wd-writing')) {
     $folder = Join-Path $fixture ('skills\' + $name)
     [IO.Directory]::CreateDirectory((Join-Path $folder 'references')) | Out-Null
     [IO.Directory]::CreateDirectory((Join-Path $folder 'empty')) | Out-Null
@@ -28,7 +28,7 @@ foreach ($name in @('wd-funding', 'wd-ppt', 'wd-project', 'wd-research', 'wd-wri
 $destination = Join-Path $testRoot 'client\skills'
 $backups = Join-Path $testRoot 'backups'
 $passed = 0
-$failureState = @{ Destination = $null }
+$failureState = @{ Destination = $null; LegacySource = $null }
 
 function Assert-True {
     param([bool]$Condition, [string]$Message)
@@ -58,6 +58,9 @@ function Move-Item {
     if ($failureState.Destination -and $Destination -eq $failureState.Destination -and (Split-Path -Leaf $LiteralPath) -eq 'new') {
         throw 'Injected deployment failure for rollback verification.'
     }
+    if ($failureState.LegacySource -and $LiteralPath -eq $failureState.LegacySource -and (Split-Path -Leaf $Destination) -eq 'retired-wd-research') {
+        throw 'Injected retirement failure for rollback verification.'
+    }
     Microsoft.PowerShell.Management\Move-Item -LiteralPath $LiteralPath -Destination $Destination -ErrorAction Stop
 }
 
@@ -71,14 +74,14 @@ function Invoke-TestGit {
 
 try {
     $preview = @(& $sync -Destination $destination -BackupRoot $backups)
-    Assert-True ($preview.Count -eq 5) 'Preview returns five skill objects.'
+    Assert-True ($preview.Count -eq 4) 'Preview returns four skill objects.'
     Assert-True (@($preview | Where-Object { $_.Action -ne 'Create' -or $_.Applied -or $_.Mode -ne 'Preview' }).Count -eq 0) 'Preview reports creates without applying.'
     Assert-True (-not (Test-Path -LiteralPath $destination)) 'Preview must not create destination.'
     Assert-True (-not (Test-Path -LiteralPath $backups)) 'Preview must not create backup root.'
     Complete-Test 'preview performs no writes'
 
     $created = @(& $sync -Destination $destination -BackupRoot $backups -Apply)
-    Assert-True ($created.Count -eq 5 -and @($created | Where-Object { -not $_.Applied -or $_.Action -ne 'Create' }).Count -eq 0) 'All five skills are created.'
+    Assert-True ($created.Count -eq 4 -and @($created | Where-Object { -not $_.Applied -or $_.Action -ne 'Create' }).Count -eq 0) 'All four skills are created.'
     foreach ($result in $created) {
         Assert-True (Test-Path -LiteralPath (Join-Path $result.Destination 'empty') -PathType Container) 'Empty directories are preserved.'
         Assert-True ($result.FileCount -eq 2) 'File count includes nested files.'
@@ -115,10 +118,77 @@ try {
 
     $dependencyDestination = Join-Path $testRoot 'dependency-client\skills'
     $dependency = @(& $sync -Destination $dependencyDestination -BackupRoot $backups -Skill wd-project -Apply)
-    Assert-True ($dependency.Count -eq 2 -and $dependency[0].Skill -eq 'wd-funding' -and $dependency[0].DependencyAdded) 'Project adds the funding dependency first.'
+    Assert-True ($dependency.Count -eq 1 -and $dependency[0].Skill -eq 'wd-project' -and -not $dependency[0].DependencyAdded) 'Project installs independently.'
     Assert-True (Test-Path -LiteralPath (Join-Path $dependencyDestination 'wd-project\SKILL.md')) 'Project is installed.'
     Assert-True (-not (Test-Path -LiteralPath (Join-Path $dependencyDestination 'wd-ppt'))) 'Unselected skills are not installed.'
-    Complete-Test 'project dependency is included automatically'
+    Assert-True (-not (Test-Path -LiteralPath (Join-Path $dependencyDestination 'wd-funding'))) 'Project does not install funding.'
+    Complete-Test 'project installs without a funding dependency'
+
+    $legacyPath = Join-Path $dependencyDestination 'wd-research'
+    [IO.Directory]::CreateDirectory((Join-Path $legacyPath 'references')) | Out-Null
+    Set-Content -LiteralPath (Join-Path $legacyPath 'SKILL.md') -Value '# User research version' -Encoding UTF8
+    Set-Content -LiteralPath (Join-Path $legacyPath 'references\local-notes.md') -Value 'Preserve local additions' -Encoding UTF8
+    $legacyHash = (Get-FileHash -LiteralPath (Join-Path $legacyPath 'SKILL.md') -Algorithm SHA256).Hash
+    $notesHash = (Get-FileHash -LiteralPath (Join-Path $legacyPath 'references\local-notes.md') -Algorithm SHA256).Hash
+    $projectTime = (Get-Item -LiteralPath (Join-Path $dependencyDestination 'wd-project\SKILL.md')).LastWriteTimeUtc
+    $backupCount = @(Get-ChildItem -LiteralPath $backups -Force).Count
+    $legacyPreview = @(& $sync -Destination $dependencyDestination -BackupRoot $backups -Skill wd-project)
+    Assert-True ($legacyPreview.Count -eq 1 -and $legacyPreview[0].Action -eq 'Unchanged' -and $legacyPreview[0].LegacyAction -eq 'Archive' -and -not $legacyPreview[0].Applied) 'Preview includes retirement for an unchanged project.'
+    Assert-True (Test-Path -LiteralPath $legacyPath) 'Preview leaves legacy research active.'
+    Assert-True (@(Get-ChildItem -LiteralPath $backups -Force).Count -eq $backupCount) 'Preview creates no backup.'
+    $retirement = @(& $sync -Destination $dependencyDestination -BackupRoot $backups -Skill wd-project -Apply)
+    Assert-True ($retirement[0].Applied -and $retirement[0].RetiredSkill -eq 'wd-research') 'An unchanged project still retires research.'
+    Assert-True (-not (Test-Path -LiteralPath $legacyPath)) 'Research leaves the scanned skills directory.'
+    Assert-True ((Get-FileHash -LiteralPath (Join-Path $retirement[0].RetiredBackupPath 'SKILL.md') -Algorithm SHA256).Hash -eq $legacyHash) 'Retired backup retains the original entry point.'
+    Assert-True ((Get-FileHash -LiteralPath (Join-Path $retirement[0].RetiredBackupPath 'references\local-notes.md') -Algorithm SHA256).Hash -eq $notesHash) 'Retired backup retains user additions.'
+    Assert-True ((Get-Item -LiteralPath (Join-Path $dependencyDestination 'wd-project\SKILL.md')).LastWriteTimeUtc -eq $projectTime) 'Retirement alone does not rewrite the project.'
+    $backupCount = @(Get-ChildItem -LiteralPath $backups -Force).Count
+    $repeatRetirement = @(& $sync -Destination $dependencyDestination -BackupRoot $backups -Skill wd-project -Apply)
+    Assert-True (-not $repeatRetirement[0].Applied -and $repeatRetirement[0].LegacyAction -eq 'None') 'Repeated retirement is a no-op.'
+    Assert-True (@(Get-ChildItem -LiteralPath $backups -Force).Count -eq $backupCount) 'Repeated retirement creates no backup.'
+    Complete-Test 'retirement preview, unchanged project migration, and repeat are safe'
+
+    $freshDestination = Join-Path $testRoot 'fresh-migration\skills'
+    [IO.Directory]::CreateDirectory((Join-Path $freshDestination 'wd-research')) | Out-Null
+    Set-Content -LiteralPath (Join-Path $freshDestination 'wd-research\SKILL.md') -Value '# Legacy' -Encoding UTF8
+    $unselected = @(& $sync -Destination $freshDestination -BackupRoot $backups -Skill wd-writing -Apply)
+    Assert-True (Test-Path -LiteralPath (Join-Path $freshDestination 'wd-research\SKILL.md')) 'Unselected project does not retire research.'
+    $freshMigration = @(& $sync -Destination $freshDestination -BackupRoot $backups -Skill wd-project -Apply)
+    Assert-True ($freshMigration[0].Action -eq 'Create' -and $freshMigration[0].RetiredBackupPath) 'First project install archives existing research.'
+    Assert-True (-not (Test-Path -LiteralPath (Join-Path $freshDestination 'wd-research'))) 'First migration removes the old active entry.'
+    Complete-Test 'first project install migrates research and unrelated selections leave it alone'
+
+    $rollbackDestination = Join-Path $testRoot 'migration-rollback\skills'
+    [IO.Directory]::CreateDirectory((Join-Path $rollbackDestination 'wd-project')) | Out-Null
+    [IO.Directory]::CreateDirectory((Join-Path $rollbackDestination 'wd-research')) | Out-Null
+    Set-Content -LiteralPath (Join-Path $rollbackDestination 'wd-project\SKILL.md') -Value '# Old alias' -Encoding UTF8
+    Set-Content -LiteralPath (Join-Path $rollbackDestination 'wd-research\SKILL.md') -Value '# Research to retain' -Encoding UTF8
+    $rollbackProjectHash = (Get-FileHash -LiteralPath (Join-Path $rollbackDestination 'wd-project\SKILL.md') -Algorithm SHA256).Hash
+    $rollbackResearchHash = (Get-FileHash -LiteralPath (Join-Path $rollbackDestination 'wd-research\SKILL.md') -Algorithm SHA256).Hash
+    $failureState.Destination = Join-Path $rollbackDestination 'wd-project'
+    Assert-Throws { & $sync -Destination $rollbackDestination -BackupRoot $backups -Skill wd-project -Apply } 'Injected deployment failure' 'Failed project deployment must preserve research.'
+    $failureState.Destination = $null
+    $failureState.LegacySource = Join-Path $rollbackDestination 'wd-research'
+    Assert-Throws { & $sync -Destination $rollbackDestination -BackupRoot $backups -Skill wd-project -Apply } 'Injected retirement failure' 'Failed retirement must roll back project installation.'
+    $failureState.LegacySource = $null
+    Assert-True ((Get-FileHash -LiteralPath (Join-Path $rollbackDestination 'wd-project\SKILL.md') -Algorithm SHA256).Hash -eq $rollbackProjectHash) 'Rollback restores old project.'
+    Assert-True ((Get-FileHash -LiteralPath (Join-Path $rollbackDestination 'wd-research\SKILL.md') -Algorithm SHA256).Hash -eq $rollbackResearchHash) 'Rollback retains research.'
+    Complete-Test 'deployment and retirement failures retain both previous skills'
+
+    $legacyFileDestination = Join-Path $testRoot 'legacy-file\skills'
+    [IO.Directory]::CreateDirectory($legacyFileDestination) | Out-Null
+    Set-Content -LiteralPath (Join-Path $legacyFileDestination 'wd-research') -Value 'not a directory' -Encoding UTF8
+    Assert-Throws { & $sync -Destination $legacyFileDestination -BackupRoot $backups -Skill wd-project -Apply } 'Expected a directory' 'A legacy name occupied by a file is rejected.'
+    Assert-True (-not (Test-Path -LiteralPath (Join-Path $legacyFileDestination 'wd-project'))) 'Legacy preflight failure does not deploy project.'
+    $legacyLinkDestination = Join-Path $testRoot 'legacy-junction\skills'
+    [IO.Directory]::CreateDirectory((Join-Path $legacyLinkDestination 'wd-research')) | Out-Null
+    $legacyOutside = Join-Path $testRoot 'legacy-outside'
+    [IO.Directory]::CreateDirectory($legacyOutside) | Out-Null
+    New-Item -ItemType Junction -Path (Join-Path $legacyLinkDestination 'wd-research\external') -Target $legacyOutside | Out-Null
+    Assert-Throws { & $sync -Destination $legacyLinkDestination -BackupRoot $backups -Skill wd-project,wd-writing -Apply } 'junctions' 'Nested legacy links are rejected during preflight.'
+    Assert-True (-not (Test-Path -LiteralPath (Join-Path $legacyLinkDestination 'wd-project')) -and -not (Test-Path -LiteralPath (Join-Path $legacyLinkDestination 'wd-writing'))) 'Legacy preflight failure deploys no selected skills.'
+    Assert-Throws { & $sync -Destination $destination -BackupRoot $backups -Skill wd-research -Apply } 'ValidateSet|validation|valid' 'Retired skill cannot be selected.'
+    Complete-Test 'unsafe legacy paths and retired selection are rejected before writes'
 
     $writingDestination = Join-Path $testRoot 'writing-client\skills'
     $writing = @(& $sync -Destination $writingDestination -BackupRoot $backups -Skill wd-writing -Apply)
@@ -143,9 +213,9 @@ try {
     New-Item -ItemType Junction -Path $junction -Target $outside | Out-Null
     Assert-Throws { & $sync -Destination (Join-Path $junction 'skills') -BackupRoot $backups -Apply } 'junctions' 'Junction ancestors must fail.'
     Assert-True (-not (Test-Path -LiteralPath (Join-Path $outside 'skills'))) 'Junction target receives no writes.'
-    $nestedLink = Join-Path $destination 'wd-research\external'
+    $nestedLink = Join-Path $destination 'wd-project\external'
     New-Item -ItemType Junction -Path $nestedLink -Target $outside | Out-Null
-    Assert-Throws { & $sync -Destination $destination -BackupRoot $backups -Skill wd-research -Apply } 'junctions' 'Nested destination junction must fail.'
+    Assert-Throws { & $sync -Destination $destination -BackupRoot $backups -Skill wd-project -Apply } 'junctions' 'Nested destination junction must fail.'
     Assert-True ((Get-Content -LiteralPath $outsideFile -Raw).Trim() -eq 'must stay intact') 'External junction data is preserved.'
     $sourceLink = Join-Path $fixture 'skills\wd-funding\external'
     New-Item -ItemType Junction -Path $sourceLink -Target $outside | Out-Null

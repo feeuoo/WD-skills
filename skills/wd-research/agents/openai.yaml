@@ -1,4 +1,0 @@
-interface:
-  display_name: "WD research"
-  short_description: "选题可行性论证、团队与竞争者分析、Zotero Nature引用及过程资料归档清理"
-  default_prompt: "请使用 $wd-research 完成选题调研与可行性报告，采用Zotero Nature引用，并在交付时归档重要过程资料、清理已归档的AI临时文件。"
