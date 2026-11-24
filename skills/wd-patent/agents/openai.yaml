@@ -1,0 +1,6 @@
+interface:
+  display_name: "WD patent"
+  short_description: "中国专利交底书与申请底稿、著录检索、通俗解读、专利地图、审查答复辅助；底稿不构成法律意见"
+  default_prompt: "请使用 $wd-patent，基于我提供的研发材料完成专利点挖掘与交底书撰写，技术事实只来自材料和实际检索，不确定项写入问题清单，交付后说明改动与未验证项。"
+policy:
+  allow_implicit_invocation: true

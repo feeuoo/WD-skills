@@ -18,7 +18,7 @@ $fixtureScripts = Join-Path $fixture 'scripts'
 $originalScript = Join-Path (Split-Path -Parent $PSScriptRoot) 'scripts\sync-skills.ps1'
 $sync = Join-Path $fixtureScripts 'sync-skills.ps1'
 Copy-Item -LiteralPath $originalScript -Destination $sync
-foreach ($name in @('wd-funding', 'wd-ppt', 'wd-project', 'wd-writing', 'wd-prompt')) {
+foreach ($name in @('wd-funding', 'wd-ppt', 'wd-project', 'wd-writing', 'wd-prompt', 'wd-patent')) {
     $folder = Join-Path $fixture ('skills\' + $name)
     [IO.Directory]::CreateDirectory((Join-Path $folder 'references')) | Out-Null
     [IO.Directory]::CreateDirectory((Join-Path $folder 'empty')) | Out-Null
@@ -74,14 +74,14 @@ function Invoke-TestGit {
 
 try {
     $preview = @(& $sync -Destination $destination -BackupRoot $backups)
-    Assert-True ($preview.Count -eq 5) 'Preview returns five skill objects.'
+    Assert-True ($preview.Count -eq 6) 'Preview returns six skill objects.'
     Assert-True (@($preview | Where-Object { $_.Action -ne 'Create' -or $_.Applied -or $_.Mode -ne 'Preview' }).Count -eq 0) 'Preview reports creates without applying.'
     Assert-True (-not (Test-Path -LiteralPath $destination)) 'Preview must not create destination.'
     Assert-True (-not (Test-Path -LiteralPath $backups)) 'Preview must not create backup root.'
     Complete-Test 'preview performs no writes'
 
     $created = @(& $sync -Destination $destination -BackupRoot $backups -Apply)
-    Assert-True ($created.Count -eq 5 -and @($created | Where-Object { -not $_.Applied -or $_.Action -ne 'Create' }).Count -eq 0) 'All five skills are created.'
+    Assert-True ($created.Count -eq 6 -and @($created | Where-Object { -not $_.Applied -or $_.Action -ne 'Create' }).Count -eq 0) 'All six skills are created.'
     foreach ($result in $created) {
         Assert-True (Test-Path -LiteralPath (Join-Path $result.Destination 'empty') -PathType Container) 'Empty directories are preserved.'
         Assert-True ($result.FileCount -eq 2) 'File count includes nested files.'

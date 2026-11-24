@@ -32,3 +32,8 @@ Thumbs.db
 *.tsv
 *.skill
 *.zip
+
+# WD patent 整合上游技能的已审阅资产：示例输入材料与 patent-map IPC 数据
+!skills/wd-patent/skills/patent-disclosure/examples/**/*.docx
+!skills/wd-patent/skills/patent-disclosure/examples/**/*.pptx
+!skills/wd-patent/skills/patent-map/data/*.csv

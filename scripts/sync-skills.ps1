@@ -1,7 +1,7 @@
 #requires -Version 5.1
 <#
 .SYNOPSIS
-Preview or install the four WD skills without changing unrelated skills.
+Preview or install the WD skills without changing unrelated skills.
 .EXAMPLE
 .\scripts\sync-skills.ps1 -Target Codex
 .EXAMPLE
@@ -22,8 +22,8 @@ param(
     [ValidateSet('Codex', 'Claude', 'KimiCode', 'Agents')]
     [string]$Target = 'Codex',
     [string]$Destination,
-    [ValidateSet('wd-funding', 'wd-ppt', 'wd-project', 'wd-writing', 'wd-prompt')]
-    [string[]]$Skill = @('wd-funding', 'wd-ppt', 'wd-project', 'wd-writing', 'wd-prompt'),
+    [ValidateSet('wd-funding', 'wd-ppt', 'wd-project', 'wd-writing', 'wd-prompt', 'wd-patent')]
+    [string[]]$Skill = @('wd-funding', 'wd-ppt', 'wd-project', 'wd-writing', 'wd-prompt', 'wd-patent'),
     [switch]$Apply,
     [switch]$Pull,
     [string]$BackupRoot

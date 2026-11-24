@@ -11,6 +11,7 @@
 | `skills/wd-ppt` / `$wd-ppt` | WD ppt skill | 简洁学术/会议报告、规范项目答辩与学位答辩；逐页图证、讲稿、诊断和重构 |
 | `skills/wd-writing` / `$wd-writing` | WD writing | 高水平英文论文写作与润色、cover letter、审稿回复及 Zotero 引文核验 |
 | `skills/wd-prompt` / `$wd-prompt` | WD prompt | Prompt Optimizer 安装引导（网页/桌面/浏览器插件/Docker/Kimi 插件）、DeepSeek API key 配置，及提示词优化、评分与迭代 |
+| `skills/wd-patent` / `$wd-patent` | WD patent | 中国专利交底书与申请底稿、著录检索、通俗解读、专利地图、审查答复辅助；整合 handsomestWei/patent-disclosure-skill，底稿不构成法律意见 |
 
 `skills/` 是统一源文件。日常修改在这里进行，再更新各客户端的安装副本。显示名称与内部调用名分开保存；内部名称保持小写连字符。
 
@@ -31,7 +32,7 @@ Set-Location D:\AI\WD-skills
 .\scripts\sync-skills.ps1 -Target Claude -Apply
 ```
 
-脚本同步本仓库的五个技能。内容相同则跳过；有差异时先把旧技能文件夹移入目标目录之外的备份，再安装新版本。备份位置由结果中的 `BackupPath` 给出。安装 `wd-project` 时会将已合并的旧 `wd-research` 移至同类备份，避免保留两个活跃入口；其他技能不受影响。失败时保留可恢复的旧版本。
+脚本同步本仓库的六个技能。内容相同则跳过；有差异时先把旧技能文件夹移入目标目录之外的备份，再安装新版本。备份位置由结果中的 `BackupPath` 给出。安装 `wd-project` 时会将已合并的旧 `wd-research` 移至同类备份，避免保留两个活跃入口；其他技能不受影响。失败时保留可恢复的旧版本。
 
 默认备份位于用户目录下的 `.wd-skills-backups`。如果技能安装目录在另一块磁盘，请指定与目标同卷、且位于技能目录之外的备份位置，例如 `-Destination D:\MyAgent\skills -BackupRoot D:\WD-backups`；脚本不会通过删除旧目录来绕过跨卷限制。更新时不要同时在其他程序中编辑同一技能。
 
@@ -115,6 +116,20 @@ python .\tests\test-writing-citations.py
 ```
 
 `wd-writing` 可独立使用，已安装的 Nature writing/polishing/citation 或 Zotero 工具可提供额外能力。其来源说明只保留方法和定位，不包含写作宝典原件、稿件全文或真实审稿意见。
+
+## WD patent
+
+调用 `$wd-patent`，提供研发材料、交底目录、公开号或检索条件。技能完整整合 [handsomestWei/patent-disclosure-skill](https://github.com/handsomestWei/patent-disclosure-skill)（MIT，核验版本见 [公开来源说明](skills/wd-patent/references/public-sources.md)）的九个子技能：交底书编写（发明/实用新型/外观设计）、申请文件四件套、案卷会稿、著录检索、通俗解读与 Obsidian 入库、专利地图、审查答复辅助、权利要求对照表底稿、审查政策简报。子技能原样保留于 `skills/wd-patent/skills/`，入口路由与工作原则由 WD 侧 `SKILL.md` 提供。
+
+交底是默认入口；申请文件、案卷、专利地图、审查答复、政策简报、对照表为须点名能力，不随交底或解读自动进入。技术事实只来自用户材料与实际检索，未披露项写入问题清单；全部产出为底稿，不构成法律意见，正式递交前由专利代理师或申请人核定。
+
+仅安装这一个技能：
+
+```powershell
+.\scripts\sync-skills.ps1 -Target Codex -Skill wd-patent -Apply
+```
+
+子技能脚本的 Python 依赖见 `skills/wd-patent/requirements.txt`（docx 出图、公式 OMML、mermaid 渲染、CNIPA 浏览器抓取各有可选组件）。专利地图的向量模型与 Obsidian 生态配置见各子技能自带文档；组件不可用时如实说明，不静默降级。技能目录树较大（约 470 个文件，含示例材料），首次同步与备份耗时相应增加。
 
 ## 用户习惯与方法的维护
 
