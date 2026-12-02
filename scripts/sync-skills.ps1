@@ -22,8 +22,8 @@ param(
     [ValidateSet('Codex', 'Claude', 'KimiCode', 'Agents')]
     [string]$Target = 'Codex',
     [string]$Destination,
-    [ValidateSet('wd-funding', 'wd-ppt', 'wd-project', 'wd-writing', 'wd-prompt', 'wd-patent')]
-    [string[]]$Skill = @('wd-funding', 'wd-ppt', 'wd-project', 'wd-writing', 'wd-prompt', 'wd-patent'),
+    [ValidateSet('wd-funding', 'wd-ppt', 'wd-project', 'wd-writing', 'wd-prompt', 'wd-patent', 'wd-handoff')]
+    [string[]]$Skill = @('wd-funding', 'wd-ppt', 'wd-project', 'wd-writing', 'wd-prompt', 'wd-patent', 'wd-handoff'),
     [switch]$Apply,
     [switch]$Pull,
     [string]$BackupRoot

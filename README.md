@@ -12,6 +12,7 @@
 | `skills/wd-writing` / `$wd-writing` | WD writing | 高水平英文论文写作与润色、cover letter、审稿回复及 Zotero 引文核验 |
 | `skills/wd-prompt` / `$wd-prompt` | WD prompt | Prompt Optimizer 安装引导（网页/桌面/浏览器插件/Docker/Kimi 插件）、DeepSeek API key 配置，及提示词优化、评分与迭代 |
 | `skills/wd-patent` / `$wd-patent` | WD patent | 中国专利交底书与申请底稿、著录检索、通俗解读、专利地图、审查答复辅助；整合 handsomestWei/patent-disclosure-skill，底稿不构成法律意见 |
+| `skills/wd-handoff` / `$wd-handoff` | WD handoff | 会话收尾时生成高信息密度任务交接文档（Handoff Brief），供新会话无缝接续任务 |
 
 `skills/` 是统一源文件。日常修改在这里进行，再更新各客户端的安装副本。显示名称与内部调用名分开保存；内部名称保持小写连字符。
 
@@ -32,7 +33,7 @@ Set-Location D:\AI\WD-skills
 .\scripts\sync-skills.ps1 -Target Claude -Apply
 ```
 
-脚本同步本仓库的六个技能。内容相同则跳过；有差异时先把旧技能文件夹移入目标目录之外的备份，再安装新版本。备份位置由结果中的 `BackupPath` 给出。安装 `wd-project` 时会将已合并的旧 `wd-research` 移至同类备份，避免保留两个活跃入口；其他技能不受影响。失败时保留可恢复的旧版本。
+脚本同步本仓库的七个技能。内容相同则跳过；有差异时先把旧技能文件夹移入目标目录之外的备份，再安装新版本。备份位置由结果中的 `BackupPath` 给出。安装 `wd-project` 时会将已合并的旧 `wd-research` 移至同类备份，避免保留两个活跃入口；其他技能不受影响。失败时保留可恢复的旧版本。
 
 默认备份位于用户目录下的 `.wd-skills-backups`。如果技能安装目录在另一块磁盘，请指定与目标同卷、且位于技能目录之外的备份位置，例如 `-Destination D:\MyAgent\skills -BackupRoot D:\WD-backups`；脚本不会通过删除旧目录来绕过跨卷限制。更新时不要同时在其他程序中编辑同一技能。
 
@@ -130,6 +131,16 @@ python .\tests\test-writing-citations.py
 ```
 
 子技能脚本的 Python 依赖见 `skills/wd-patent/requirements.txt`（docx 出图、公式 OMML、mermaid 渲染、CNIPA 浏览器抓取各有可选组件）。专利地图的向量模型与 Obsidian 生态配置见各子技能自带文档；组件不可用时如实说明，不静默降级。技能目录树较大（约 470 个文件，含示例材料），首次同步与备份耗时相应增加。
+
+## WD handoff
+
+调用 `$wd-handoff`，在会话收尾、换机或需要另开会话接续任务时使用。技能输出严格五段的结构化交接文档（Handoff Brief）：核心目标与角色设定、已确认的约束与规则、当前进度与已定稿成果、待解决的问题与下一步计划、关键数据/变量字典；仅纳入当前会话已确认信息，不确定项标注“未确认”或“需用户确认”，并保留本地文件索引与技能引用优先次序。新会话粘贴该文档即可接续，不重复已完成工作。
+
+仅安装这一个技能：
+
+```powershell
+.\scripts\sync-skills.ps1 -Target Codex -Skill wd-handoff -Apply
+```
 
 ## 用户习惯与方法的维护
 
